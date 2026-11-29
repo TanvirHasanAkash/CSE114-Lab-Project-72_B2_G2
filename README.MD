@@ -23,7 +23,7 @@ The members of this group lab project are:
 | :---: | :--- | :---: |
 | 01 | Md. Tanvir Hasan Akash | `262-15-167` |
 | 02 | Mohammad Mahin Rahman | `262-15-297` |
-| 03 | Kalvi Gajakhor Uttsha | `262-15-159` |
+| 03 | Kalvi Gazi Uttsha | `262-15-159` |
 | 04 | Irani Akter | `262-15-195` |
 | 05 | Humayra Tabassum | `262-15-318` |
 
