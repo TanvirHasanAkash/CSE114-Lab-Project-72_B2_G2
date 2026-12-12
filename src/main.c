@@ -9,6 +9,19 @@
 #define SCORE_WIN 1
 #define SCORE_DRAW 0.5
 
+#define TERMINAL_RESET    "\x1b[0m"
+#define TERMINAL_CLEAR    "\x1b[2J"
+#define COLOR_TITLE       "\x1b[38;2;0;255;255m"
+#define COLOR_BOARD_GRID  "\x1b[38;2;90;95;130m"
+#define COLOR_MARK_X      "\x1b[38;2;255;45;115m"
+#define COLOR_MARK_O      "\x1b[38;2;50;255;130m"
+#define COLOR_WIN         "\x1b[38;2;255;215;0m"
+#define COLOR_DRAW        "\x1b[38;2;255;165;0m"
+#define COLOR_ERROR       "\x1b[38;2;255;60;60m"
+#define COLOR_SCORE       "\x1b[38;2;130;210;255m"
+#define COLOR_INPUT       "\x1b[38;2;180;170;255m"
+#define COLOR_SUMMARY     "\x1b[38;2;190;140;255m"
+
 
 typedef enum Mark {
 	unmakred = '.',
@@ -125,22 +138,28 @@ void mark(char board[BOARD_SIZE][BOARD_SIZE], const BoardInputData input)
 
 void print_game_name()
 {
+	printf(COLOR_TITLE);
 	printf("Tic-Tac-Toe\n");
 	printf("===========\n\n");
+	printf(TERMINAL_RESET);
 }
 
 void print_msg_current_score(const PlayerData player1, const PlayerData player2)
 {
+	printf(COLOR_SCORE);
 	printf(
 		"%s (%.1lf)    vs    %s (%.1lf)\n",
 		player1.name, calculate_player_score(player1),
 		player2.name, calculate_player_score(player2)
 	);
+	printf(TERMINAL_RESET);
 }
 
 void print_msg_invalid_input()
 {
+	printf(COLOR_ERROR);
 	printf("Invalid Input! Please enter a valid row (1-3) and column (A-C).\n");
+	printf(TERMINAL_RESET);
 }
 
 void print_msg_current_turn(const PlayerData player1, const PlayerData player2, const unsigned int turn)
@@ -167,12 +186,16 @@ void print_msg_current_turn(const PlayerData player1, const PlayerData player2, 
 
 void print_msg_win_state(const PlayerData player)
 {
+	printf(COLOR_WIN);
 	printf("%s is the winner.\n", player.name);
+	printf(TERMINAL_RESET);
 }
 
 void print_msg_draw_state()
 {
+	printf(COLOR_DRAW);
 	printf("The game was a draw.\n");
+	printf(TERMINAL_RESET);
 }
 
 void print_board(const char board[BOARD_SIZE][BOARD_SIZE])
@@ -232,18 +255,30 @@ void print_board(const char board[BOARD_SIZE][BOARD_SIZE])
 		for (size_t j = 0; j < PRINT_SIZE; j++)
 		{
 			putchar(' ');
+			
+			if (print[i][j] == marked_x)
+				printf(COLOR_MARK_X);
+			else if (print[i][j] == marked_o)
+				printf(COLOR_MARK_O);
+			else
+				printf(COLOR_BOARD_GRID);
+			
 			putchar(print[i][j]);
+
 			putchar(' ');
 		}
 
 		putchar('\n');
 	}
+	printf(TERMINAL_RESET);
 }
 
 void print_summary(const PlayerData player1, const PlayerData player2, const unsigned int match_played)
 {
+	printf(COLOR_TITLE);
 	printf("Game Summary\n");
 	printf("============\n");
+	printf(COLOR_SUMMARY);
 	printf("- Total Match Played: %d\n", match_played);
 	printf(
 		"- %s's point:\n    - Win(s): %u\n    - Draw(s): %u\n    - Loss(s): %u\n    - Total point(s): %.1lf\n",
@@ -253,6 +288,7 @@ void print_summary(const PlayerData player1, const PlayerData player2, const uns
 		"- %s's point:\n    - Win(s): %u\n    - Draw(s): %u\n    - Loss(s): %u\n    - Total point(s): %.1lf\n",
 		player2.name, player2.wins, player2.draws, player2.losses, calculate_player_score(player2)
 	);
+	printf(TERMINAL_RESET);
 }
 
 BoardInputData take_board_input(char board[BOARD_SIZE][BOARD_SIZE], const unsigned int turn)
@@ -265,6 +301,7 @@ BoardInputData take_board_input(char board[BOARD_SIZE][BOARD_SIZE], const unsign
 
 	do
 	{
+		printf(COLOR_INPUT);
 		printf("> ");
 
 		if (!fgets(input, sizeof(input), stdin))
@@ -308,7 +345,9 @@ BoardInputData take_board_input(char board[BOARD_SIZE][BOARD_SIZE], const unsign
 
 		if (board[data.pos_row - 1][data.pos_col - 1] != unmakred)
 		{
-			printf("This cell has been already marked.\nChoose a different one.\n");
+			printf(COLOR_ERROR);
+			printf("This cell has been already marked.\nChoose a different one.\n\n");
+			printf(TERMINAL_RESET);
 			continue;
 		}
 
@@ -326,6 +365,7 @@ BoardInputData take_board_input(char board[BOARD_SIZE][BOARD_SIZE], const unsign
 		is_valid = true;
 	} while (!is_valid);
 
+	printf(TERMINAL_RESET);
 	putchar('\n');
 
 	return data;
@@ -333,9 +373,11 @@ BoardInputData take_board_input(char board[BOARD_SIZE][BOARD_SIZE], const unsign
 
 void get_player_name(PlayerData *player_data)
 {
+	printf(COLOR_INPUT);
 	printf("Enter Player-%d's name: ", player_data->turn_index + 1);
 	fgets(player_data->name, sizeof(player_data->name), stdin);
 	player_data->name[strcspn(player_data->name, "\n")] = '\0';
+	printf(TERMINAL_RESET);
 }
 
 _Bool get_rematch()
@@ -344,6 +386,7 @@ _Bool get_rematch()
 
 	while (true)
 	{
+		printf(COLOR_INPUT);
 		printf("Want to rematch? (Y/N)\n> ");
 		
 		if (!fgets(choice, sizeof(choice), stdin))
@@ -357,16 +400,20 @@ _Bool get_rematch()
 			if (choice[0] == 'Y' || choice[0] == 'y')
 			{
 				putchar('\n');
+				printf(TERMINAL_RESET);
 				return true;
 			}
 			if (choice[0] == 'N' || choice[0] == 'n')
 			{
 				putchar('\n');
+				printf(TERMINAL_RESET);
 				return false;
 			}
 		}
 
+		printf(COLOR_ERROR);
 		printf("Invalid input.\n");
+		printf(TERMINAL_RESET);
 		putchar('\n');
 	}
 }
@@ -448,6 +495,8 @@ int main()
 	} while (game_loop);
 
 	print_summary(player1, player2, match_played);
+
+	printf(TERMINAL_RESET);
 	
 	getchar();
 
